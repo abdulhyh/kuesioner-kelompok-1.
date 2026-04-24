@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuesioner Riset Pasar & Kepuasan Konsumen — Kelompok 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d14;
+    --surface: #16161f;
+    --card: #1c1c28;
+    --border: rgba(255,255,255,0.07);
+    --pink: #e8407a;
+    --orange: #f97316;
+    --purple: #a855f7;
+    --teal: #14b8a6;
+    --gold: #f59e0b;
+    --text: #f0f0f8;
+    --muted: #7c7c9a;
+    --success: #22c55e;
+    --gradient: linear-gradient(135deg, #e8407a, #f97316);
+    --glow-pink: 0 0 30px rgba(232,64,122,0.25);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(232,64,122,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(168,85,247,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 60% 10%, rgba(249,115,22,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .page-wrap { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.7s ease both;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(232,64,122,0.15);
+    border: 1px solid rgba(232,64,122,0.35);
+    color: var(--pink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 800;
+    line-height: 1.15;
+    background: linear-gradient(135deg, #fff 30%, #e8407a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  .subtitle { color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.6; }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 40px;
+    animation: fadeDown 0.7s 0.1s ease both;
+  }
+  .progress-info { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  .progress-bar-bg { height: 4px; background: rgba(255,255,255,0.07); border-radius: 99px; overflow: hidden; }
+  .progress-bar { height: 100%; background: var(--gradient); border-radius: 99px; transition: width 0.5s cubic-bezier(.4,0,.2,1); width: 0%; }
+
+  /* Section labels */
+  .section-label {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin: 40px 0 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .section-label::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(232,64,122,0.4), transparent);
+  }
+
+  /* Question Card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    animation: fadeUp 0.5s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gradient);
+    border-radius: 3px 0 0 3px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .q-card.answered::before { opacity: 1; }
+  .q-card.answered { border-color: rgba(232,64,122,0.2); }
+
+  .q-num {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    color: var(--pink); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .q-text { font-size: 15px; font-weight: 600; line-height: 1.55; color: var(--text); margin-bottom: 18px; }
+
+  /* Radio / Checkbox options */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option-label {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: rgba(240,240,248,0.85);
+    user-select: none;
+  }
+  .option-label:hover { background: rgba(232,64,122,0.08); border-color: rgba(232,64,122,0.25); color: #fff; }
+  .option-label input { display: none; }
+  .option-label .dot {
+    width: 18px; height: 18px; flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .option-label input:checked ~ .dot {
+    background: var(--gradient);
+    border-color: transparent;
+    box-shadow: 0 0 12px rgba(232,64,122,0.5);
+  }
+  .option-label input:checked ~ .dot::after {
+    content: ''; width: 6px; height: 6px;
+    background: white; border-radius: 50%;
+  }
+  .option-label:has(input:checked) {
+    background: rgba(232,64,122,0.1);
+    border-color: rgba(232,64,122,0.4);
+    color: #fff;
+  }
+
+  /* Scale input */
+  .scale-wrap { padding: 4px 0; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+  .scale-options { display: flex; gap: 8px; }
+  .scale-btn {
+    flex: 1;
+    aspect-ratio: 1;
+    max-width: 52px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scale-btn:hover { border-color: rgba(232,64,122,0.4); color: white; background: rgba(232,64,122,0.1); }
+  .scale-btn.active {
+    background: var(--gradient); border-color: transparent;
+    color: white; box-shadow: 0 0 16px rgba(232,64,122,0.4);
+    transform: scale(1.08);
+  }
+
+  /* Submit button */
+  .submit-wrap { margin-top: 40px; text-align: center; animation: fadeUp 0.5s 0.3s ease both; }
+  .btn-submit {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gradient);
+    color: white; border: none;
+    padding: 16px 48px;
+    border-radius: 99px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 32px rgba(232,64,122,0.3);
+    letter-spacing: 0.3px;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(232,64,122,0.45); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .hint-text { margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+  /* Results screen */
+  #result-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .result-icon {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(34,197,94,0.2), rgba(20,184,166,0.2));
+    border: 2px solid rgba(34,197,94,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; margin: 0 auto 28px;
+    box-shadow: 0 0 40px rgba(34,197,94,0.2);
+  }
+  .result-title {
+    font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800;
+    background: linear-gradient(135deg, #22c55e, #14b8a6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 12px;
+  }
+  .result-sub { color: var(--muted); font-size: 15px; line-height: 1.6; margin-bottom: 40px; }
+  .result-summary {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; text-align: left; margin-bottom: 28px;
+  }
+  .result-summary h3 { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .result-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 16px; }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .rq { font-size: 12.5px; color: var(--muted); flex: 1; }
+  .result-row .ra { font-size: 13px; font-weight: 600; color: var(--text); text-align: right; flex-shrink: 0; max-width: 55%; }
+  .btn-reset {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    color: white; padding: 12px 32px; border-radius: 99px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.1); }
+
+  /* Validation */
+  .q-card.error { border-color: rgba(239,68,68,0.4); }
+  .q-card.error .q-num { color: #ef4444; }
+  .error-msg { font-size: 11.5px; color: #ef4444; margin-top: 10px; font-weight: 500; display: none; }
+  .q-card.error .error-msg { display: block; }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Staggered card animations */
+  .q-card:nth-child(1) { animation-delay: 0.05s; }
+  .q-card:nth-child(2) { animation-delay: 0.10s; }
+  .q-card:nth-child(3) { animation-delay: 0.15s; }
+  .q-card:nth-child(4) { animation-delay: 0.20s; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(232,64,122,0.3); border-radius: 3px; }
+
+  @media (max-width: 480px) {
+    .page-wrap { padding: 28px 14px 60px; }
+    .q-card { padding: 18px 18px; }
+    .scale-options { gap: 5px; }
+    .scale-btn { font-size: 13px; border-radius: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Kelompok 1 · Riset Pasar 2025</div>
+    <h1>Kuesioner Riset Pasar<br>& Kepuasan Konsumen</h1>
+    <p class="subtitle">Jawaban Anda sangat berarti bagi kami untuk mengembangkan layanan yang lebih baik.<br>Kurang dari 3 menit untuk diselesaikan.</p>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="progress-text">0 dari 10 pertanyaan dijawab</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <form id="quiz-form" novalidate>
+
+    <!-- BAGIAN A -->
+    <div class="section-label">&#9632; Bagian A &nbsp;— Profil &amp; Kebiasaan</div>
+
+    <div class="q-card" id="card-1">
+      <div class="q-num">Pertanyaan 1</div>
+      <div class="q-text">Apa kategori profil Anda saat ini?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q1" value="UMKM / Pedagang Online"><span class="dot"></span>UMKM / Pedagang Online</label>
+        <label class="option-label"><input type="radio" name="q1" value="Perwakilan Sekolah / Lembaga Pendidikan"><span class="dot"></span>Perwakilan Sekolah / Lembaga Pendidikan</label>
+        <label class="option-label"><input type="radio" name="q1" value="Profesional / Karyawan Kantor"><span class="dot"></span>Profesional / Karyawan Kantor</label>
+        <label class="option-label"><input type="radio" name="q1" value="Umum / Pelajar"><span class="dot"></span>Umum / Pelajar</label>
+      </div>
+      <div class="error-msg">⚠ Silakan pilih salah satu jawaban.</div>
+    </div>
+
+    <div class="q-card" id="card-2">
+      <div class="q-num">Pertanyaan 2</div>
+      <div class="q-text">Seberapa sering Anda mengalami masalah jaringan WiFi atau perangkat (laptop/printer) dalam sebulan?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q2" value="Tidak pernah"><span class="dot"></span>Tidak pernah</label>
+        <label class="option-label"><input type="radio" name="q2" value="1–2 kali"><span class="dot"></span>1 – 2 kali</label>
+        <label class="option-label"><input type="radio" name="q2" value="Lebih dari 3 kali"><span class="dot"></span>Lebih dari 3 kali</label>
+      </div>
+      <div class="error-msg">⚠ Silakan pilih salah satu jawaban.</div>
+    </div>
+
+    <!-- BAGIAN B -->
+    <div class="section-label">&#9632; Bagian B &nbsp;— Validasi Masalah &amp; Solusi</div>
+
+    <div class="q-card" id="card-3">
+      <div class="q-num">Pertanyaan 3</div>
+      <div class="q-text">Apa masalah IT yang menurut Anda paling mengganggu produktivitas?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q3" value="Jaringan WiFi tidak stabil"><span class="dot"></span>Jaringan WiFi tidak stabil</label>
+        <label class="option-label"><input type="radio" name="q3" value="Perangkat keras (Hardware) rusak"><span class="dot"></span>Perangkat keras (Hardware) rusak</label>
+        <label class="option-label"><input type="radio" name="q3" value="Terkena virus atau software error"><span class="dot"></span>Terkena virus atau software error</label>
+        <label class="option-label"><input type="radio" name="q3" value="Masalah printer"><span class="dot"></span>Masalah printer</label>
+      </div>
+      <div class="error-msg">⚠ Silakan pilih salah satu jawaban.</div>
+    </div>
+
+    <div class="q-card" id="card-4">
+      <div class="q-num">Pertanyaan 4</div>
+      <div class="q-text">Seberapa penting bagi Anda memiliki identitas visual (logo/sosmed) yang profesional untuk usaha?</div>
+      <div class="scale-wrap">
+        <div class="scale-labels">
+          <span>1 — Sangat Tidak Penting</span>
+          <span>5 — Sangat Penting</span>
+        </div>
+        <div class="scale-options" id="scale-q4">
+          <button type="button" class="scale-btn" data-q="q4" data-val="1">1</button>
+          <button type="button" class="scale-btn" data-q="q4" data-val="2">2</button>
+          <button type="button" class="scale-btn" data-q="q4" data-val="3">3</button>
+          <button type="button" class="scale-btn" data-q="q4" data-val="4">4</button>
+          <button type="button" class="scale-btn" data-q="q4" data-val="5">5</button>
+        </div>
+        <input type="hidden" name="q4" id="q4-val">
+      </div>
+      <div class="error-msg">⚠ Silakan pilih nilai pada skala.</div>
+    </div>
+
+    <div class="q-card" id="card-5">
+      <div class="q-num">Pertanyaan 5</div>
+      <div class="q-text">Apakah Anda setuju dengan konsep <em>"Teknisi yang Paham Estetika"</em> — satu orang bisa urus IT sekaligus desain?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q5" value="Sangat Setuju"><span class="dot"></span>Sangat Setuju</label>
+        <label class="option-label"><input type="radio" name="q5" value="Setuju"><span class="dot"></span>Setuju</label>
+        <label class="option-label"><input type="radio" name="q5" value="Ragu-ragu"><span class="dot"></span>Ragu-ragu</label>
+        <label class="option-label"><input type="radio" name="q5" value="Tidak Setuju"><span class="dot"></span>Tidak Setuju</label>
+      </div>
+      <div class="error-msg">⚠ Silakan pilih salah satu jawaban.</div>
+    </div>
+
+    <!-- BAGIAN C -->
+    <div class="section-label">&#9632; Bagian C &nbsp;— Minat Layanan &amp; Harga</div>
+
+    <div class="q-card" id="card-6">
+      <div class="q-num">Pertanyaan 6</div>
+      <div class="q-text">Dari paket yang kami tawarkan, mana yang paling sesuai dengan kebutuhan anggaran Anda?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q6" value="Paket STARTER (Rp 75rb – 150rb)"><span class="dot"></span>Paket <strong>STARTER</strong> &nbsp;(Rp 75rb – 150rb)</label>
+        <label class="option-label"><input type="radio" name="q6" value="Paket BISNIS (Rp 300rb – 500rb)"><span class="dot"></span>Paket <strong>BISNIS</strong> &nbsp;(Rp 300rb – 500rb)</label>
+        <label class="option-label"><input type="radio" name="q6" value="Paket PREMIUM (Rp 750rb – 1.2jt)"><span class="dot"></span>Paket <strong>PREMIUM</strong> &nbsp;(Rp 750rb – 1.2jt)</label>
+      </div>
+      <div class="error-msg">⚠ Silakan pilih salah satu jawaban.</div>
+    </div>
+
+    <div class="q-card" id="card-7">
+      <div class="q-num">Pertanyaan 7</div>
+      <div class="q-text">Apakah strategi harga <em>"Penetration Pricing"</em> (harga rendah di awal) membuat Anda tertarik mencoba layanan kami?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q7" value="Ya, sangat tertarik"><span class="dot"></span>Ya, sangat tertarik</label>
+        <label class="option-label"><input type="radio" name="q7" value="Tertarik, tapi ingin melihat kualitasnya dulu"><span class="dot"></span>Tertarik, tapi ingin melihat kualitasnya dulu</label>
+        <label class="option-label"><input type="radio" name="q7" value="Tidak berpengaruh"><span class="dot"></span>Tidak berpengaruh</label>
+      </div>
+      <div class="error-msg">⚠ Silakan pilih salah satu jawaban.</div>
+    </div>
+
+    <div class="q-card" id="card-8">
+      <div class="q-num">Pertanyaan 8</div>
+      <div class="q-text">Layanan tambahan apa yang paling Anda harapkan ada di masa depan?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q8" value="SEO & Digital Marketing"><span class="dot"></span>SEO &amp; Digital Marketing</label>
+        <label class="option-label"><input type="radio" name="q8" value="Pembuatan Website Toko Online"><span class="dot"></span>Pembuatan Website Toko Online</label>
+        <label class="option-label"><input type="radio" name="q8" value="Maintenance rutin bulanan"><span class="dot"></span>Maintenance rutin bulanan</label>
+        <label class="option-label"><input type="radio" name="q8" value="Pelatihan IT singkat"><span class="dot"></span>Pelatihan IT singkat</label>
+      </div>
+      <div class="error-msg">⚠ Silakan pilih salah satu jawaban.</div>
+    </div>
+
+    <!-- BAGIAN D -->
+    <div class="section-label">&#9632; Bagian D &nbsp;— Indikator Kepuasan</div>
+
+    <div class="q-card" id="card-9">
+      <div class="q-num">Pertanyaan 9</div>
+      <div class="q-text">Apa indikator utama yang membuat Anda merasa puas dengan layanan teknisi?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q9" value="Kecepatan respons maksimal 24 jam"><span class="dot"></span>Kecepatan respons maksimal 24 jam</label>
+        <label class="option-label"><input type="radio" name="q9" value="Komunikasi yang transparan soal harga"><span class="dot"></span>Komunikasi yang transparan soal harga</label>
+        <label class="option-label"><input type="radio" name="q9" value="Hasil kerja yang rapi dan tahan lama"><span class="dot"></span>Hasil kerja yang rapi dan tahan lama</label>
+        <label class="option-label"><input type="radio" name="q9" value="Adanya Garansi Kepuasan"><span class="dot"></span>Adanya Garansi Kepuasan</label>
+      </div>
+      <div class="error-msg">⚠ Silakan pilih salah satu jawaban.</div>
+    </div>
+
+    <div class="q-card" id="card-10">
+      <div class="q-num">Pertanyaan 10</div>
+      <div class="q-text">Seberapa besar kemungkinan Anda merekomendasikan layanan kami kepada teman atau kolega jika kualitasnya sesuai janji?</div>
+      <div class="scale-wrap">
+        <div class="scale-labels">
+          <span>1 — Sangat Kecil</span>
+          <span>5 — Sangat Besar</span>
+        </div>
+        <div class="scale-options" id="scale-q10">
+          <button type="button" class="scale-btn" data-q="q10" data-val="1">1</button>
+          <button type="button" class="scale-btn" data-q="q10" data-val="2">2</button>
+          <button type="button" class="scale-btn" data-q="q10" data-val="3">3</button>
+          <button type="button" class="scale-btn" data-q="q10" data-val="4">4</button>
+          <button type="button" class="scale-btn" data-q="q10" data-val="5">5</button>
+        </div>
+        <input type="hidden" name="q10" id="q10-val">
+      </div>
+      <div class="error-msg">⚠ Silakan pilih nilai pada skala.</div>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" class="btn-submit" id="btn-submit">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9l20-7z"/></svg>
+        Kirim Jawaban
+      </button>
+      <p class="hint-text">Semua pertanyaan wajib dijawab sebelum mengirim.</p>
+    </div>
+
+  </form>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-icon">✅</div>
+    <div class="result-title">Terima Kasih!</div>
+    <p class="result-sub">Jawaban Anda telah berhasil dicatat.<br>Kontribusi Anda sangat membantu riset Kelompok 1.</p>
+
+    <div class="result-summary">
+      <h3>📋 Ringkasan Jawaban Anda</h3>
+      <div id="summary-rows"></div>
+    </div>
+
+    <button class="btn-reset" onclick="resetForm()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Isi Ulang Kuesioner
+    </button>
+  </div>
+
+</div><!-- end page-wrap -->
+
+<script>
+const QUESTIONS = [
+  { id: 'q1',  short: 'Kategori Profil' },
+  { id: 'q2',  short: 'Frekuensi Masalah' },
+  { id: 'q3',  short: 'Masalah IT Utama' },
+  { id: 'q4',  short: 'Pentingnya Identitas Visual (skala)' },
+  { id: 'q5',  short: 'Konsep Teknisi Estetika' },
+  { id: 'q6',  short: 'Pilihan Paket' },
+  { id: 'q7',  short: 'Ketertarikan Penetration Pricing' },
+  { id: 'q8',  short: 'Layanan Tambahan Harapan' },
+  { id: 'q9',  short: 'Indikator Kepuasan Teknisi' },
+  { id: 'q10', short: 'Kemungkinan Rekomendasi (skala)' },
+];
+
+const answers = {};
+
+// Scale button handler
+document.querySelectorAll('.scale-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const q = btn.dataset.q;
+    const val = btn.dataset.val;
+    // Clear sibling buttons
+    document.querySelectorAll(`.scale-btn[data-q="${q}"]`).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(q + '-val').value = val;
+    answers[q] = val;
+    updateCard(q);
+    updateProgress();
+  });
+});
+
+// Radio change handler
+document.querySelectorAll('input[type="radio"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    answers[radio.name] = radio.value;
+    updateCard(radio.name);
+    updateProgress();
+  });
+});
+
+function updateCard(qName) {
+  const num = qName.replace('q', '');
+  const card = document.getElementById('card-' + num);
+  if (card && answers[qName]) {
+    card.classList.add('answered');
+    card.classList.remove('error');
+  }
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const total = QUESTIONS.length;
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('progress-text').textContent = `${answered} dari ${total} pertanyaan dijawab`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// Form submit
+document.getElementById('quiz-form').addEventListener('submit', e => {
+  e.preventDefault();
+  let valid = true;
+
+  QUESTIONS.forEach(q => {
+    const card = document.getElementById('card-' + q.id.replace('q', ''));
+    if (!answers[q.id]) {
+      card.classList.add('error');
+      if (valid) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        valid = false;
+      }
+    } else {
+      card.classList.remove('error');
+    }
+  });
+
+  if (!valid) return;
+
+  // Build summary
+  const rows = document.getElementById('summary-rows');
+  rows.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'result-row';
+    div.innerHTML = `<span class="rq">P${i+1}. ${q.short}</span><span class="ra">${answers[q.id]}</span>`;
+    rows.appendChild(div);
+  });
+
+  // Show result
+  document.getElementById('quiz-form').style.display = 'none';
+  document.querySelector('.progress-wrap').style.display = 'none';
+  document.querySelector('.header').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function resetForm() {
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+  document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('input[type="hidden"]').forEach(h => h.value = '');
+  document.querySelectorAll('.q-card').forEach(c => c.classList.remove('answered', 'error'));
+  document.getElementById('quiz-form').style.display = 'block';
+  document.querySelector('.progress-wrap').style.display = 'block';
+  document.querySelector('.header').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
